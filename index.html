@@ -12,24 +12,25 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Courier New",monospace;font-weight:bold;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px}
 h1{margin:0;font-size:20px}
-#info{display:flex;justify-content:space-between;width:100%;max-width:640px;font-size:15px}
+#info{display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between;width:100%;max-width:640px;font-size:15px}
 canvas{width:100%;max-width:640px;image-rendering:pixelated;border:3px solid #276b7c;background:#a3d3c6}
 #pad{display:flex;justify-content:space-between;width:100%;max-width:640px;gap:10px}
 #pad div{display:flex;gap:10px}
 button{width:84px;height:68px;font:inherit;font-size:28px;color:var(--ink);background:var(--btn);border:0;border-radius:10px;touch-action:none}
 button:active,button.on{background:var(--btn2)}
-.sk{width:36px;height:30px;font-size:20px;border-radius:6px}
+.sk{width:32px;height:30px;font-size:20px;border-radius:6px}
 button:focus-visible{outline:3px solid #f2c94c}
 </style>
 </head>
 <body>
-<div style="display:flex;justify-content:space-between;align-items:center;width:100%;max-width:640px"><h1>Troll Level</h1><span><button class="sk" id="mb" onclick="tgl()" aria-label="Musiqa">🔊</button> <button class="sk" style="width:auto;padding:0 10px;font-size:15px" onclick="shr()">📤 Yuborish</button></span></div>
-<div id="info"><span><button class="sk" onclick="skip(-10)">«</button><button class="sk" onclick="skip(-1)">‹</button> <span id="lv"></span> <button class="sk" onclick="skip(1)">›</button><button class="sk" onclick="skip(10)">»</button></span><span id="dt"></span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;width:100%;max-width:640px"><h1>Troll Level</h1><span><button class="sk" id="mb" onclick="tgl()" aria-label="Musiqa">🔊</button> <button class="sk" style="width:auto;padding:0 8px;font-size:15px" onclick="shr()" aria-label="Yuborish">📤</button> <button class="sk" style="width:auto;padding:0 10px;font-size:15px" onclick="shop(1)">🛒 Do’kon</button></span></div>
+<div id="info"><span><button class="sk" onclick="skip(-10)">«</button><button class="sk" onclick="skip(-1)">‹</button> <span id="lv"></span> <button class="sk" onclick="skip(1)">›</button><button class="sk" onclick="skip(10)">»</button></span><span><button class="sk" style="width:auto;padding:0 8px" onclick="useSkip()" aria-label="O’tkazish">⏭ <span id="sk">0</span></button> <span id="dt"></span></span></div>
 <canvas id="c"></canvas>
 <div id="pad">
 <div><button data-k="l" aria-label="Chap">◀</button><button data-k="r" aria-label="O’ng">▶</button></div>
 <div><button data-k="u" aria-label="Sakrash">▲</button></div>
 </div>
+<div id="shop" hidden style="position:fixed;inset:0;background:rgba(13,27,32,.97);padding:16px;overflow:auto;z-index:9"><div style="max-width:480px;margin:auto"><h2 style="margin:0 0 10px">🛒 Do’kon</h2><div id="items"></div><p id="st" style="min-height:20px;color:#f2c94c"></p><p style="font-size:13px;opacity:.8">Narxlar Telegram Stars (⭐) da.</p><button class="sk" style="width:auto;padding:0 14px;height:40px" onclick="shop(0)">Yopish</button></div></div>
 <script>
 const T=40,W=16,H=11,cv=document.getElementById('c'),x=cv.getContext('2d');
 cv.width=W*T;cv.height=H*T;
@@ -103,7 +104,7 @@ if(c=='t'){tr.push({x:i*T,y:j*T,s:0});g[j][i]='.'}
 if(c=='o'){ds.push({x:i*T+20,y:(j+1)*T-14,j,i,go:0,a:0});g[j][i]='.'}}));
 ds.forEach(d=>{let a=d.i,b=d.i;while(a>0&&!sol(a-1,d.j)&&sol(a-1,d.j+1))a--;while(b<W-1&&!sol(b+1,d.j)&&sol(b+1,d.j+1))b++;d.x0=a*T+14;d.x1=b*T+T-14;d.v=L[n].dv||1.4});
 if(n==3&&F.moved)door.x=8*T;if(L[n].alt&&F['a'+n]){door.x=L[n].alt.x;door.y=L[n].alt.y}
-document.getElementById('lv').textContent="Daraja "+(n+1)+"/"+L.length;try{localStorage.setItem('tl',n)}catch(e){}
+document.getElementById('lv').textContent="Daraja "+(n+1)+"/"+L.length;try{localStorage.setItem('tl',n)}catch(e){}if(n>S.max){S.max=n;save()}
 document.getElementById('dt').textContent="O’limlar: "+deaths}
 function sol(i,j){if(i<0||i>=W)return 1;if(j<0||j>=H)return 0;return g[j][i]=='#'||g[j][i]=='f'||g[j][i]=='i'}
 function hit(){for(let j=Math.floor(p.y/T);j<=Math.floor((p.y+p.h-.01)/T);j++)for(let i=Math.floor(p.x/T);i<=Math.floor((p.x+p.w-.01)/T);i++)if(sol(i,j))return 1;return 0}
@@ -148,19 +149,21 @@ sp.forEach(s=>{if(s.on){for(let k=0;k<2;k++){x.beginPath();x.moveTo(s.px+k*20,(s
 tr.forEach(b=>{x.fillStyle='#f2c94c';const h=b.s?4:10;x.fillRect(b.x+4,b.y+T-h,T-8,h);x.fillStyle='#7a5a00';x.fillRect(b.x+4,b.y+T-h,T-8,3)});
 ds.forEach(d=>{x.save();x.translate(d.x,d.y);x.rotate(d.a);x.fillStyle='#e8eef0';x.strokeStyle='#33434a';x.lineWidth=3;x.beginPath();x.arc(0,0,13,0,7);x.fill();x.stroke();x.fillStyle='#33434a';for(let k=0;k<8;k++){x.rotate(.785);x.fillRect(11,-2,5,4)}x.restore()});
 {const cx=p.x+12,fc=p.face||1,sw=p.on?Math.sin(p.an||0)*7:6;
-x.strokeStyle="#3b3b4f";x.fillStyle="#3b3b4f";x.lineWidth=4;x.lineCap="round";
+const sc=SKC[S.sel]||"#3b3b4f";x.strokeStyle=sc;x.fillStyle=sc;x.lineWidth=4;x.lineCap="round";
 x.beginPath();x.moveTo(cx,p.y+13);x.lineTo(cx,p.y+22);
 x.moveTo(cx,p.y+22);x.lineTo(cx-sw,p.y+32);x.moveTo(cx,p.y+22);x.lineTo(cx+sw,p.y+32);
 x.moveTo(cx,p.y+15);x.lineTo(cx-sw*.8-1,p.y+22);x.moveTo(cx,p.y+15);x.lineTo(cx+sw*.8+1,p.y+22);x.stroke();
 x.beginPath();x.arc(cx,p.y+7,7,0,7);x.fill();
-x.fillStyle="#fff";x.fillRect(cx+fc*3-2,p.y+4,4,4);x.fillStyle="#000";x.fillRect(cx+fc*3-1+fc,p.y+5,2,2)}
+x.fillStyle="#fff";x.fillRect(cx+fc*3-2,p.y+4,4,4);x.fillStyle="#000";x.fillRect(cx+fc*3-1+fc,p.y+5,2,2);
+if(S.sel=='hat'){x.fillStyle='#222';x.fillRect(cx-9,p.y-1,18,3);x.fillRect(cx-6,p.y-11,12,11);x.fillStyle='#c0392b';x.fillRect(cx-6,p.y-4,12,3)}
+if(S.sel=='gold'){x.fillStyle='#f2c94c';x.beginPath();x.moveTo(cx-8,p.y);x.lineTo(cx-8,p.y-9);x.lineTo(cx-4,p.y-4);x.lineTo(cx,p.y-10);x.lineTo(cx+4,p.y-4);x.lineTo(cx+8,p.y-9);x.lineTo(cx+8,p.y);x.fill()}}
 x.textAlign="center";x.font="bold 22px 'Courier New',monospace";
 if(ft>0){x.fillStyle="#1d3f4a";x.fillText(msg,W*T/2,40);ft--}
 if(won){x.fillStyle="rgba(13,27,32,.9)";x.fillRect(0,0,W*T,H*T);x.fillStyle="#e6f4ef";x.font="bold 32px 'Courier New',monospace";x.fillText("Tabriklayman!",W*T/2,170);x.font="bold 20px 'Courier New',monospace";x.fillText("O’limlar: "+deaths,W*T/2,215);x.fillText("Qaytadan boshlash uchun bos",W*T/2,260)}
 }
 let last=performance.now(),acc=0;
 function loop(t){acc+=Math.min(t-last,100);last=t;while(acc>=16.67){if(!won)step();acc-=16.67}draw();requestAnimationFrame(loop)}
-function skip(d){won=false;load(Math.max(0,Math.min(L.length-1,lv+d)))}
+function skip(d){const t=Math.max(0,Math.min(L.length-1,lv+d));if(t>S.max&&!S.all){toast('Bu daraja yopiq. Avval oldingilarini o’t');return}won=false;load(t)}
 function restart(){won=false;deaths=0;F={};msg="";ft=0;load(0)}
 cv.addEventListener('pointerdown',()=>{if(won)restart()});
 document.querySelectorAll('button[data-k]').forEach(b=>{const k=b.dataset.k;
@@ -185,6 +188,28 @@ try{if(navigator.share){await navigator.share({title:'Troll Level',text:'Bu o’
 try{await navigator.clipboard.writeText(u);msg='Havola nusxalandi!';ft=120;return}catch(e){}
 msg='Havolani brauzer satridan nusxala';ft=160}
 try{const w=window.Telegram&&Telegram.WebApp;if(w){w.ready();w.expand();w.disableVerticalSwipes&&w.disableVerticalSwipes()}}catch(e){}
+const SKC={red:'#c0392b',gold:'#d4a017'};
+const ITEMS=[{id:'skip3',n:'3 ta daraja o’tkazish',p:10},{id:'all',n:'Barcha darajalar ochiq',p:50},{id:'red',n:'Qizil kiyim',p:15},{id:'gold',n:'Oltin kiyim + toj',p:25},{id:'hat',n:'Shapka',p:10}];
+/* To’lov: bot serveringiz yaratgan hisob-faktura havolalarini shu yerga yozing, masalan {skip3:'https://t.me/$...'} */
+const PAY={links:{}};
+let S={skips:0,all:0,own:[],sel:'',max:0};try{Object.assign(S,JSON.parse(localStorage.getItem('tls')||'{}'))}catch(e){}
+function save(){try{localStorage.setItem('tls',JSON.stringify(S))}catch(e){}}
+function toast(t){msg=t;ft=140;const e=document.getElementById('st');if(e)e.textContent=t}
+function shop(o){document.getElementById('shop').hidden=!o;if(o)rs()}
+function rs(){document.getElementById('sk').textContent=S.skips;
+document.getElementById('items').innerHTML=ITEMS.map(i=>{const skin=i.id=='red'||i.id=='gold'||i.id=='hat',own=skin?S.own.includes(i.id):i.id=='all'?S.all:0;
+const lab=own?(skin?(S.sel==i.id?'Yechish':'Kiyish'):'Olingan ✓'):'⭐ '+i.p;
+return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #276b7c"><span>'+i.n+'</span><button class="sk" style="width:auto;padding:0 12px;height:36px" onclick="act(\''+i.id+'\')">'+lab+'</button></div>'}).join('')}
+function act(id){const skin=id=='red'||id=='gold'||id=='hat';
+if(skin&&S.own.includes(id)){S.sel=S.sel==id?'':id;save();rs();return}
+if(id=='all'&&S.all)return;buy(id)}
+function buy(id){const w=window.Telegram&&Telegram.WebApp,l=PAY.links[id];
+if(/demo=1/.test(location.search)){grant(id);return}
+if(!l||!w||!w.openInvoice){toast('To’lov hali ulanmagan');return}
+w.openInvoice(l,s=>{if(s=='paid')grant(id)})}
+function grant(id){if(id=='skip3')S.skips+=3;else if(id=='all')S.all=1;else{S.own.push(id);S.sel=id}save();rs();toast('Xarid qilindi!')}
+function useSkip(){if(S.skips>0&&lv<L.length-1){S.skips--;save();rs();msg=L[lv+1].t;ft=100;load(lv+1)}else{shop(1);toast('O’tkazish tugagan. Do’kondan oling')}}
+rs();
 let s0=0;try{s0=Math.min(L.length-1,+localStorage.getItem('tl')||0)}catch(e){}load(s0);msg=L[s0].t;ft=120;requestAnimationFrame(loop);
 </script>
 </body>
